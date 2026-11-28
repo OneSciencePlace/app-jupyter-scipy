@@ -177,7 +177,8 @@ machines; see app-jupyter's README).
 
 ## For OSP staff: validating an image
 
-Part B, in `osp-ops`, with the script that starts what this image ships:
+Part B, in `osp-ops`, with the script that starts what this image ships
+(the order, and what every repository runs: `osp-ops` `runbooks/validate-system.md`, "What to run, per repository"):
 
 ```bash
 bash tools/validate.sh app --kind web \
