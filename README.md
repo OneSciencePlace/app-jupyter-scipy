@@ -63,10 +63,13 @@ All of this happens in GitHub's web pages.
    - *pip could not install requirements.txt*: a version that does not exist,
      or two packages that need different versions of a third. The log names
      them; change a version and commit again.
-   - *not a Debian package name*: a typo in `apt.txt`.
-   - *needs a different version of the Jupyter software*: one of your
-     packages wants another JupyterLab. Pick a version of it that accepts this
-     one, or ask OSP staff for help.
+   - *Unable to locate package*: a typo in `apt.txt`.
+
+   A green check can still come with warnings: open the build's log and
+   search for `WARNING`. One is always there, about the debugger (below).
+   Others mean the image may not work as tested, for example one of your
+   packages wanting another version of the Jupyter software: pick a version
+   of it that accepts this one, or ask OSP staff for help.
 
 5. **Make a release.** Click **Releases** > **Draft a new release**. Under
    *Choose a tag*, type `v1.0.0` and pick *Create new tag on publish*. Click
@@ -82,29 +85,35 @@ use on a cluster. Send them your repository's name and what you need.
 Leave the other files as they are. The `Dockerfile` does not need editing:
 everything about the session comes from the base image, `app-jupyter`.
 
-## Rules your image inherits
+## What your image inherits
 
-Some things come with the base image, `app-jupyter`, and stay the same
-whatever packages you list. They are what lets many people's sessions share
-a machine safely. The build checks them, and stops with a message if one is
-broken:
+Some things come with the base image, `app-jupyter`, whatever packages you
+list. They are what lets many people's sessions share a machine safely. The
+build checks them and writes a `WARNING` in its log if one is broken; it does
+not stop. OSP staff check an image again before it is offered on a cluster,
+and some of these are needed for that:
 
 - **Only the person who started the session gets in.** JupyterLab sits
   behind a gate that asks for the session's own token.
 - **The Jupyter software stays at the tested versions** (JupyterLab 4.6.3
-  and its parts). A package that needs another version stops the build (the
-  third reason in step 4).
+  and its parts). A package that needs another version is installed anyway,
+  with a warning, and the image then runs Jupyter software that was not
+  tested (step 4).
 - **Packages come from the image only.** Kernels ignore packages installed
   in a home directory (with `pip install --user`, or left in `~/.local` from
   earlier work on the cluster), so a notebook finds the same packages in
-  every session, for everyone. To add a package, add it to
-  `requirements.txt`.
-- **No debugger in the kernel.** The JupyterLab debugger panel is not
-  available.
+  every session, for everyone. To give everyone a package, add it to
+  `requirements.txt`. For a package of your own during a session, run
+  `osp-venv` in a terminal: it makes an environment and a kernel for it.
+- **The debugger is there, with a caution.** While it is on, and until the
+  kernel restarts, other programs on the same machine can connect to that
+  notebook's kernel and read its variables. Leave it off for work you would
+  not want seen.
 - **Programs run with your own rights.** None can gain more, including ones
-  installed from `apt.txt`.
+  installed from `apt.txt`: the build removes setuid bits. An image that
+  keeps them is not offered on shared clusters.
 - **The base image's own files stay as they are.** If a change replaces one,
-  the build stops with "files of app-jupyter were changed".
+  the build warns "files of app-jupyter were changed".
 - **Servers a notebook starts are secured where possible.** Dask's cluster
   is set up for each session (see "What to know when using it").
 
@@ -128,10 +137,12 @@ often another way to do it.
 - **Save in the working directory** (see above), or in your home directory
   if yours is a persistent one. Anything saved elsewhere is gone when the
   session ends.
-- **Add packages to the image, not to a running session.** List them in
-  `requirements.txt` and make a new release. The image is read-only while it
-  runs, and kernels ignore packages installed into a home directory (see
-  "Rules your image inherits").
+- **Add packages everyone needs to the image.** List them in
+  `requirements.txt` and make a new release. For a package of your own during
+  a session, run `osp-venv` in a terminal: it makes an environment and a
+  kernel, "Python 3 (mine)", where `%pip install` works, if the compute node
+  can reach the internet. Kernels ignore packages installed into a home
+  directory (see "What your image inherits").
 - **Dask works as usual, and is secured for you.** `Client()` and
   `LocalCluster()` start a cluster as in any tutorial. Behind the scenes the
   base image makes a certificate for each session, so no other session on the
@@ -193,7 +204,9 @@ session; the record gets a table. Expect: the Dask scheduler, nanny and worker
 refusing a client without the session's certificate (app-jupyter's
 `50-dask-tls.sh`); the dashboard on `0.0.0.0:8787` and each worker's
 `/health` and `/metrics` endpoint answering without a login (WARN; NEW-19,
-open); the kernel's own pipe (ZeroMQ, INFO). For an image made from this one,
+open); the kernel's own pipe (ZeroMQ, INFO); and, on app-jupyter `4.6.3-osp4`
+and later, the kernel's debugger (WARN, explained in the record by
+`validate.sh`). For an image made from this one,
 copy `test/kernel-code.py` and keep what it ships. `test/` is not part of the
 image.
 
