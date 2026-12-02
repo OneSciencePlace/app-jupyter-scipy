@@ -136,7 +136,10 @@ often another way to do it.
 
 - **Save in the working directory** (see above), or in your home directory
   if yours is a persistent one. Anything saved elsewhere is gone when the
-  session ends.
+  session ends. With a persistent home set up as app-jupyter's README
+  describes ("A persistent home"), your `osp-venv` environments last between
+  sessions too: run `osp-venv <name>` again in each new session to get its
+  kernel back.
 - **Add packages everyone needs to the image.** List them in
   `requirements.txt` and make a new release. For a package of your own during
   a session, run `osp-venv` in a terminal: it makes an environment and a
