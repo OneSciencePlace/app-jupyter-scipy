@@ -32,8 +32,9 @@ fresh for each session.
 - Exporting notebooks to PDF, LaTeX in plots, and animations.
 - A private, single-user session, reached through a link only you have.
 
-Not included: installing packages while a session runs. To add a package, it is
-added to the app's package list and a new version is built.
+You can add packages of your own during a session (`osp-venv`), where the
+machine you run on can reach the internet. A package everyone needs is added to
+the app's package list, and a new version is built.
 
 ## Where it can run
 
